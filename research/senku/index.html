@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14251f">
+    <meta name="description" content="Play both sides of a local chess game in NRC.">
+    <title>NRC · Local chess</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2314251f'/%3E%3Ctext x='20' y='29' text-anchor='middle' font-size='29' fill='%23f4f7f5'%3E♞%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./ui/styles.css">
+    <script type="module" src="./ui/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="NRC home"><span class="brand-mark" aria-hidden="true">N</span>NRC<span class="brand-divider"></span><span class="brand-description">Chess, reimagined, without racism</span></a>
+      <span class="local-label"><span aria-hidden="true">◉</span> <span id="play-mode-name">Local play</span></span>
+    </header>
+
+    <main class="workspace">
+      <div class="page-heading">
+        <div><p class="eyebrow">DEFENSE V5 · GUARD PIECES OR SQUARES</p><h1>Simultaneous chess<span>.</span></h1><p class="subtitle">Defense V5 · <a href="http://localhost:8011/">Evolution dashboard</a> · <a href="http://localhost:8011/play">Play champion</a> · <a href="https://inmynd.duckdns.org/nrc/no-defense/players/">No-defense players</a></p></div>
+        <div class="mode-label"><span class="mode-icon" aria-hidden="true">♙♟</span><div><strong id="mode-title">Pass & play</strong><span>Simultaneous turns · Capture the king</span></div></div>
+      </div>
+
+      <section class="network-lobby" aria-label="Network play">
+        <div id="network-forms"><strong>Play on two computers</strong><button class="button primary" id="create-room" type="button">Create room</button><form id="join-form"><label for="room-code">Room code</label><input id="room-code" maxlength="8" autocomplete="off" placeholder="4-character code" required><button class="button secondary" id="join-room" type="submit">Join room</button></form></div>
+        <div id="network-session" hidden><strong id="room-details"></strong><button class="button primary" id="rematch-button" type="button" hidden>Rematch</button><button class="button secondary" id="leave-room" type="button">Leave match</button></div>
+        <p id="rematch-status" role="status" aria-live="polite"></p>
+        <p id="network-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="game-layout" aria-label="Chess game">
+        <div class="board-column">
+          <div class="player-strip" id="top-player"></div>
+          <div class="board-frame"><div class="board-stage"><div id="board" class="board" role="group" aria-label="Chessboard. Select a piece, then a destination. Use arrow keys to navigate squares."></div></div></div>
+          <div class="player-strip" id="bottom-player"></div>
+          <div id="variant-controls" class="variant-controls"><p id="draft-summary" role="status">No move selected</p><button class="button primary" id="lock-move-button" type="button" disabled>Lock white move</button><button class="button secondary" id="pass-button" type="button" hidden>Pass frozen turn</button></div>
+          <div class="board-footer"><span id="board-help">Select a piece to see its legal moves.</span><button class="text-button" id="flip-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>Flip board</button></div>
+          <div class="annotation-tools"><button id="draw-arrows" class="text-button" type="button" aria-pressed="false">↗ Draw arrows</button><button id="clear-arrows" class="text-button" type="button">Clear arrows</button><span>Right-drag to draw · Solid purple arrows are private</span></div>
+          <p id="projection-note" class="projection-note" hidden></p>
+          <p id="last-round-legend" class="round-reminder-legend" hidden>Last round · Gold/cyan: moves · Ice-blue ❄: failed attack · Dashed green/purple: guards · Red: cancelled guard · Shields: previously guarded pieces/squares</p>
+        </div>
+
+        <aside class="game-panel" aria-label="Game information and controls">
+          <section class="game-settings" id="game-settings"><label><input id="require-lock" type="checkbox" checked> Use lock button</label><p id="settings-help">Choose before the first move is locked. Other collisions keep their usual rules.</p></section>
+          <section class="status-section"><p class="eyebrow">ON THE BOARD</p><div class="turn-heading"><span id="turn-indicator" class="turn-indicator"></span><h2 id="game-status">White: plan your move</h2></div><p id="status-detail" class="status-detail" role="status" aria-live="polite">Both moves resolve together.</p><div class="turn-meta"><span>NRC VARIANT</span><span id="move-number">Round 1</span></div><div id="round-results" class="round-results" aria-live="polite"></div></section>
+          <section class="history-section" aria-labelledby="history-title"><div class="section-heading"><h3 id="history-title">Move history</h3><span id="ply-count" class="count-label">0 moves</span></div><div class="history-columns" aria-hidden="true"><span>#</span><span>White</span><span>Black</span></div><div id="history-scroll" class="history-scroll"><div id="history-empty" class="history-empty"><span aria-hidden="true">♘</span><strong>A fresh board.</strong><p>Every game starts with a little possibility.<br>Make your first move.</p></div><ol id="move-history" class="move-history" aria-label="Moves played"></ol></div></section>
+          <div class="panel-controls"><button id="undo-button" class="button secondary" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg><span id="undo-label">Undo</span></button><button id="new-game-button" class="button primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New game</button></div>
+          <div id="undo-notice" class="undo-notice" hidden><p id="undo-status" role="status" aria-live="polite"></p><button id="decline-undo-button" class="button secondary" type="button">Decline undo</button></div>
+          <p class="panel-note">× Cancelled & frozen next round · † Captured on arrival</p>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>NRC / THE CHESS LAB</span><span>Predict the move. Capture the king.</span></footer>
+      <noscript><p>This chess board requires JavaScript. Enable it and reload the page.</p></noscript>
+    </main>
+
+    <dialog id="promotion-dialog" class="game-dialog" aria-labelledby="promotion-title"><form method="dialog"><p class="eyebrow">YOUR PAWN MADE IT</p><h2 id="promotion-title">Choose a promotion</h2><p>Which piece will take its place?</p><div id="promotion-choices" class="promotion-choices"></div><button class="button secondary dialog-cancel" value="cancel">Cancel move</button></form></dialog>
+    <dialog id="new-game-dialog" class="game-dialog" aria-labelledby="new-game-title"><form method="dialog"><p class="eyebrow">A CLEAN SLATE</p><h2 id="new-game-title">Start a new game?</h2><p>This will clear the current game and move history.</p><div class="dialog-actions"><button class="button secondary" value="cancel" autofocus>Keep playing</button><button class="button primary" value="confirm">New game</button></div></form></dialog>
+    <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title" aria-describedby="result-detail"><div class="result-impact" aria-hidden="true"></div><form method="dialog" class="result-content"><p class="result-kicker">NRC · FINAL CLASH</p><p id="result-accent" class="result-accent" aria-hidden="true"></p><h2 id="result-title" class="result-title"></h2><p id="result-detail" class="result-detail"></p><button class="result-dismiss" value="close" autofocus>Back to board <span aria-hidden="true">↗</span></button></form></dialog>
+  </body>
+</html>

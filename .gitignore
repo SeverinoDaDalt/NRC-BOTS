@@ -1,0 +1,31 @@
+# Local runs, exports, build products, and notes
+/.local/
+/AGENTS.md
+/runtime-data/
+/migration-backup/
+/output/
+/research/senku/game_rules
+/research/senku/bot/data/
+__pycache__/
+*.pyc
+*.log
+.venv/
+node_modules/
+.env
+.env.*
+
+# Historical local code and run-management tools
+/bot/
+/deploy/
+/game_rules/
+/ui/
+/index.html
+/train.sh
+/tools/apply-*.mjs
+/tools/materialize_dogg_names.py
+/tools/restart-cycle-v5.mjs
+/tools/start-dogg-views.mjs
+/tools/update-current-research.mjs
+
+# The private deployment integration test needs the local host fixture.
+/research/senku/ui/independent-planning.test.js
